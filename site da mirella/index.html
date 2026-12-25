@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feliz aniversário! 💜</title>
+
+  <!-- FONTES -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Great+Vibes&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- CONFETE -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* =====================================================
+       1. CORES E CONFIGURAÇÕES GERAIS
+    ===================================================== */
+    :root {
+      --roxo-escuro: #241039;
+      --roxo: #7544a4;
+      --lilas: #d9c5f0;
+      --branco: #fffaff;
+      --texto-claro: #e4d6f2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--roxo-escuro);
+      color: var(--branco);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* =====================================================
+       2. FUNDO ANIMADO (estrelas + corações flutuando)
+    ===================================================== */
+    #ceu-estrelado {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .estrela {
+      position: absolute;
+      color: #e9d8ff;
+      opacity: .65;
+      animation: piscar 3s infinite ease-in-out;
+    }
+
+    .flutuante {
+      position: fixed;
+      bottom: -35px;
+      z-index: 0;
+      pointer-events: none;
+      opacity: .75;
+      animation: subir linear forwards;
+    }
+
+    @keyframes piscar {
+      50% { opacity: .2; transform: scale(.7); }
+    }
+
+    @keyframes subir {
+      to { transform: translateY(-110vh) rotate(35deg); opacity: 0; }
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================
+       3. TELA INICIAL + ENVELOPE
+    ===================================================== */
+    .inicio {
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 30%, #633b86, #38204f 48%, #241039 80%);
+    }
+
+    .subtitulo {
+      color: #e3cff8;
+      font-size: .72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+    }
+
+    .inicio h1 {
+      margin: 16px 0 8px;
+      font: clamp(3.4rem, 9vw, 7rem) "Great Vibes", cursive;
+      text-shadow: 0 0 28px #c59bea88;
+    }
+
+    .inicio p {
+      max-width: 520px;
+      margin: 8px auto 25px;
+      color: var(--texto-claro);
+      line-height: 1.7;
+    }
+
+    .envelope-area {
+      width: 230px;
+      height: 160px;
+      margin: 20px auto;
+      perspective: 1000px;
+      cursor: pointer;
+      filter: drop-shadow(0 18px 25px #10071d88);
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px;
+      background: #b99add;
+      box-shadow: inset 0 0 0 2px #e8d9fa;
+    }
+
+    /* Tampa do envelope */
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background: linear-gradient(145deg, #d8c1f1, #a27bc9);
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      transform-origin: top;
+      transition: transform .8s;
+    }
+
+    /* Parte de baixo do envelope */
+    .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(35deg, #8e65b8, #c6a9e7);
+      clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+    }
+
+    .carta-envelope {
+      position: absolute;
+      z-index: 1;
+      right: 12px;
+      bottom: 10px;
+      left: 12px;
+      height: 115px;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background: var(--branco);
+      color: #593777;
+      font: 22px "Great Vibes", cursive;
+      transition: .8s;
+    }
+
+    .selo {
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      z-index: 4;
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #e7d4fa;
+      border-radius: 50%;
+      background: #6e438e;
+      transform: translate(-50%, -50%);
+      transition: .4s;
+    }
+
+    /* Envelope aberto */
+    .envelope-area.aberto .envelope::before {
+      z-index: 0;
+      transform: rotateX(180deg);
+    }
+
+    .envelope-area.aberto .carta-envelope {
+      z-index: 4;
+      transform: translateY(-85px);
+    }
+
+    .envelope-area.aberto .selo { opacity: 0; }
+
+    .dica {
+      color: #d5c0e9;
+      font-size: .8rem;
+    }
+
+    /* =====================================================
+       4. ESTRUTURA DAS SEÇÕES
+    ===================================================== */
+    .secao {
+      max-width: 1100px;
+      margin: auto;
+      padding: 85px 20px;
+    }
+
+    .titulo-secao {
+      margin-bottom: 38px;
+      text-align: center;
+    }
+
+    .titulo-secao span {
+      color: #c8a8e9;
+      font-size: .7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .titulo-secao h2 {
+      margin-top: 8px;
+      font: clamp(2.3rem, 5vw, 3.6rem) "Great Vibes", cursive;
+    }
+
+    /* Botão padrão do site */
+    .botao {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 12px 26px;
+      border: 0;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #c9a8e8, #8c60b5);
+      color: #2d1742;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .25s;
+    }
+
+    .botao:hover { transform: translateY(-2px); }
+
+    /* =====================================================
+       5. PRESENTES INTERATIVOS
+    ===================================================== */
+    .presentes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .presente {
+      min-height: 190px;
+      padding: 26px 18px;
+      border: 1px solid #b995d455;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #563275aa, #321947dd);
+      color: var(--branco);
+      text-align: center;
+      cursor: pointer;
+      transition: .3s;
+    }
+
+    .presente:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 15px 35px #12081e88;
+    }
+
+    .presente .icone {
+      display: block;
+      margin-bottom: 13px;
+      font-size: 2.7rem;
+    }
+
+    .presente h3 {
+      margin-bottom: 8px;
+      font: 1.5rem "Playfair Display", serif;
+    }
+
+    .presente p {
+      color: #d9c7e9;
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .painel {
+      display: none;
+      max-width: 760px;
+      margin: 28px auto 0;
+      padding: 30px;
+      border-radius: 20px;
+      background: #fbf7ff;
+      color: #4a2d62;
+      line-height: 1.8;
+      text-align: center;
+      box-shadow: 0 15px 40px #10071d77;
+      animation: aparecer .5s;
+    }
+
+    .painel.visivel { display: block; }
+
+    .painel h3 {
+      margin-bottom: 12px;
+      color: var(--roxo);
+      font: 2rem "Great Vibes", cursive;
+    }
+
+    /* =====================================================
+       6. MOTIVOS (cards que viram)
+    ===================================================== */
+    .motivos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .motivo {
+      height: 160px;
+      perspective: 800px;
+      cursor: pointer;
+    }
+
+    .motivo-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: .6s;
+      transform-style: preserve-3d;
+    }
+
+    .motivo.virado .motivo-inner { transform: rotateY(180deg); }
+
+    .motivo-frente,
+    .motivo-verso {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      text-align: center;
+    }
+
+    .motivo-frente {
+      background: linear-gradient(145deg, #754da0, #44215f);
+      font-size: 2rem;
+    }
+
+    .motivo-verso {
+      background: #fbf7ff;
+      color: #4a2d62;
+      font-size: .9rem;
+      line-height: 1.5;
+      transform: rotateY(180deg);
+    }
+
+    /* =====================================================
+       7. CARTA
+    ===================================================== */
+    .papel-carta {
+      max-width: 760px;
+      margin: auto;
+      padding: 35px 30px;
+      border-radius: 5px;
+      background: #f8f1ff;
+      color: #4d3262;
+      box-shadow: 0 15px 40px #12091c88;
+      transform: rotate(-1deg);
+    }
+
+    .papel-carta h3 {
+      margin-bottom: 18px;
+      color: var(--roxo);
+      font: 2.2rem "Great Vibes", cursive;
+      text-align: center;
+    }
+
+    .papel-carta p {
+      margin-bottom: 15px;
+      line-height: 1.9;
+    }
+
+    .assinatura {
+      color: var(--roxo);
+      font: 1.7rem "Great Vibes", cursive;
+      text-align: right;
+    }
+
+    /* =====================================================
+       8. BOLO INTERATIVO
+    ===================================================== */
+    .bolo-box {
+      max-width: 650px;
+      margin: auto;
+      padding: 35px 20px;
+      border: 1px solid #b995d455;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #563275aa, #321947dd);
+      text-align: center;
+    }
+
+    .velas {
+      font-size: 2.6rem;
+      letter-spacing: 10px;
+      cursor: pointer;
+    }
+
+    .bolo-emoji {
+      font-size: 6rem;
+      line-height: 1.1;
+    }
+
+    #texto-pedido {
+      margin-top: 15px;
+      min-height: 24px;
+      color: var(--texto-claro);
+    }
+
+    /* =====================================================
+       9. GALERIA DE FOTOS
+    ===================================================== */
+    .galeria {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .foto {
+      padding: 10px 10px 16px;
+      background: #f8f1ff;
+      box-shadow: 0 10px 28px #10071d77;
+      transition: .3s;
+    }
+
+    .foto:nth-child(1) { transform: rotate(-2deg); }
+    .foto:nth-child(2) { transform: rotate(2deg); }
+    .foto:nth-child(3) { transform: rotate(1deg); }
+
+    .foto:hover {
+      z-index: 2;
+      transform: rotate(0) scale(1.04);
+    }
+
+    .foto img {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      display: block;
+      object-fit: cover;
+      background: #d8c5eb;
+    }
+
+    .foto figcaption {
+      padding: 13px 5px 3px;
+      color: #674783;
+      font: 1.3rem "Great Vibes", cursive;
+      text-align: center;
+    }
+
+    /* =====================================================
+       10. LINHA DO TEMPO
+    ===================================================== */
+    .timeline {
+      max-width: 700px;
+      margin: auto;
+      padding-left: 28px;
+      border-left: 3px solid #9b72c9;
+    }
+
+    .evento {
+      position: relative;
+      margin-bottom: 32px;
+    }
+
+    .evento::before {
+      content: "💜";
+      position: absolute;
+      left: -43px;
+      top: 0;
+      padding: 2px;
+      background: var(--roxo-escuro);
+    }
+
+    .evento h4 {
+      margin-bottom: 6px;
+      font-family: "Playfair Display", serif;
+    }
+
+    .evento p {
+      color: #d9c7e9;
+      font-size: .95rem;
+      line-height: 1.6;
+    }
+
+    /* =====================================================
+       11. MÚSICA E RODAPÉ
+    ===================================================== */
+    .bloco-musica {
+      max-width: 650px;
+      margin: auto;
+      padding: 28px;
+      border: 1px solid #b995d455;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #563275aa, #321947dd);
+      text-align: center;
+    }
+
+    .disco {
+      width: 130px;
+      height: 130px;
+      margin: 0 auto 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #21152b 0 3px, #39254b 4px 6px);
+      animation: girar 8s linear infinite;
+    }
+
+    .disco span {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #b995d4;
+      color: #321947;
+    }
+
+    @keyframes girar {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-musica {
+      margin-top: 14px;
+      color: #d9c7e9;
+      font-size: .8rem;
+    }
+
+    footer {
+      padding: 35px 20px;
+      color: #cdb8e2;
+      font-size: .8rem;
+      text-align: center;
+    }
+
+    /* =====================================================
+       12. RESPONSIVO (celular)
+    ===================================================== */
+    @media (max-width: 700px) {
+      .secao { padding: 65px 18px; }
+
+      .presentes {
+        grid-template-columns: 1fr;
+        max-width: 390px;
+        margin: auto;
+      }
+
+      .galeria { grid-template-columns: repeat(2, 1fr); }
+      .papel-carta { padding: 28px 22px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="ceu-estrelado"></div>
+
+  <main>
+
+    <!-- =================================================
+         13. ABERTURA + ENVELOPE
+    ================================================== -->
+    <section class="inicio">
+      <div class="subtitulo">Hoje o dia é só seu</div>
+      <h1>Feliz aniversário!</h1>
+      <p>
+        Hoje é dia de comemorar a sua vida, espalhar carinho
+        e guardar lembranças bonitas. Preparei uma surpresa para você. 💜
+      </p>
+
+      <div class="envelope-area" id="envelope">
+        <div class="envelope">
+          <div class="carta-envelope">Uma surpresa para você...</div>
+          <div class="selo">♥</div>
+        </div>
+      </div>
+
+      <div class="dica">Toque no envelope para abrir sua surpresa</div>
+    </section>
+
+    <!-- =================================================
+         14. PRESENTES INTERATIVOS
+    ================================================== -->
+    <section class="secao" id="presentes">
+      <div class="titulo-secao">
+        <span>feito com carinho</span>
+        <h2>Tem presentes para você</h2>
+      </div>
+
+      <div class="presentes">
+        <button class="presente" onclick="mostrarPainel('mensagem')">
+          <span class="icone">💌</span>
+          <h3>Uma mensagem</h3>
+          <p>Palavras especiais para deixar seu dia ainda mais bonito.</p>
+        </button>
+
+        <button class="presente" onclick="mostrarPainel('flores')">
+          <span class="icone">💐</span>
+          <h3>Flores para você</h3>
+          <p>Um buquê virtual cheio de carinho e boas energias.</p>
+        </button>
+
+        <button class="presente" onclick="mostrarPainel('vale')">
+          <span class="icone">🎟️</span>
+          <h3>Vale presente</h3>
+          <p>Um presentinho pra você resgatar quando quiser.</p>
+        </button>
+      </div>
+
+      <div class="painel" id="mensagem">
+        <h3>Uma mensagem para você</h3>
+        <p>
+          Que seu novo ciclo seja repleto de felicidade, saúde, amor e conquistas.
+          Que nunca faltem motivos para sorrir. Feliz aniversário! 💜
+        </p>
+        <button class="botao" onclick="fecharPaineis()">Fechar</button>
+      </div>
+
+      <div class="painel" id="flores">
+        <h3>Um buquê de carinho</h3>
+        <p style="font-size: 3rem;">💜 🌷 💐 🌸 🪻</p>
+        <p>Que a vida floresça em coisas lindas pra você!</p>
+        <button class="botao" onclick="chuvaDeFlores()">Jogar flores 🌸</button>
+      </div>
+
+      <div class="painel" id="vale">
+        <h3>Vale um abraço apertado</h3>
+        <p style="font-size: 3rem;">🎟️ 💜</p>
+        <p>Válido para: 1 beijo + 1 lanche + muitas risadas.<br>Sem data de validade.</p>
+        <button class="botao" onclick="fecharPaineis()">Guardar vale</button>
+      </div>
+    </section>
+
+    <!-- =================================================
+         15. MOTIVOS (edite os textos no JavaScript, item 21)
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>clique pra revelar</span>
+        <h2>Motivos pra te celebrar</h2>
+      </div>
+
+      <div class="motivos" id="motivos"></div>
+    </section>
+
+    <!-- =================================================
+         16. CARTA PRINCIPAL (edite o texto aqui)
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>com todo carinho</span>
+        <h2>Uma carta para você</h2>
+      </div>
+
+      <article class="papel-carta">
+        <h3>Para a pessoa mais especial do meu mundo</h3>
+
+        <p>
+         Feliz aniversário Minha Mimi 🥹🥹
+
+Hoje é um dia muito especial, hoje é o dia que o amor da minha vida completa 16 anos, e eu gostaria de começar essa cartinha falando o quão incrível você é, Mirella eu nunca tinha conhecido uma pessoa tão simpática igual você é, você é um amor de pessoa, você é meiga, incrível, gentil, e essa data é muito especial pra mim, e eu choro todo dia só de pensar nela, mas é um choro de alegria, é um choro de alegria pelo amor da minha vida estar completando mais um ano de vida e eu peço a Deus que você complete muitos mais aniversários, que continue sendo essa pessoa incrível e especial que você é, que Deus abençoe seus estudos, seu dia, que ele te dê força e perseverança, e sobretudo saúde, porque eu não sei oq seria de mim sem você, sem você pra cuidar de mim, sem seu colo, sem seus cheirinhos e beijinhos, confesso que eu nunca achei que encontraria alguém para me amar e que seria tão especial para mim, mas no meio deste grande caos de 2026, ensino médio, primeiro ano entre muitos choros eu achei você Mirella, você é o meu clarão na escuridão, é você que ilumina todos os meus dias da minha vida, você é muito especial para mim Mirella, e palavras não bastam para dizer o quão você é especial pra mim, o quanto você é importante pra mim meu amor, eu não tenho nem palavras pra descrever o quão bela você é, o quanto você é animada, sorridente e eu amo ver esse sorriso, tanto que todo dia ao acordar eu peço ao Papai do céu pra iluminar seu dia e para que eu possa ver esse seu sorriso estampado todos os dias enquanto viver, porque ele é minha alegria, é o seu sorriso tão fofinho, seus olhinhos marromm lindooo que me motiva dia após dia a ser uma versão melhor minha, eu rezo intensamente meu amor para que Deus te ilumine, te acompanhe nesse novo ciclo, nessa nova caminhada nesse novo ano, e que Deus nos abençoe e nos permita continuar juntinhos, porque eu te amo, e quero viver muitos mais aniversários ao seu ladinho, com esse seu sorriso lindo, com esses cachinhooos que eu sou apaixonado, que meus olhos brilham, espero que você tenha gostado meu amor dessa pequena surpresa meu amorzinho é simples mas foi pensada com carinho pelo seu bebê 🥹 feliiizz aniversário meu amor! eu te amoooooooooo!!!
+        </p>
+
+        <div class="assinatura">Com carinho, do seu bebê. 💜</div>
+      </article>
+    </section>
+
+    <!-- =================================================
+         17. BOLO INTERATIVO
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>faça um pedido</span>
+        <h2>Apague as velinhas</h2>
+      </div>
+
+      <div class="bolo-box">
+        <div class="velas" id="velas" onclick="apagarVelas()">🕯️🕯️🕯️</div>
+        <div class="bolo-emoji">🎂</div>
+        <p id="texto-pedido">Clique nas velinhas pra apagar e fazer seu pedido ✨</p>
+        <button class="botao" onclick="acenderVelas()">Acender de novo</button>
+      </div>
+    </section>
+
+    <!-- =================================================
+         18. GALERIA (troque foto1.jpg, foto2.jpg, foto3.jpg)
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>momentos especiais</span>
+        <h2>Pequenas lembranças</h2>
+      </div>
+
+      <div class="galeria">
+        <figure class="foto">
+          <img src="nat.jpeg" alt="Primeira lembrança">
+          <figcaption>“Seu sorriso é o meu sol que ilumina todos os dias da minha vida.”</figcaption>
+        </figure>
+
+        <figure class="foto">
+          <img src="naat.jpeg" alt="Segunda lembrança">
+          <figcaption>“É em você que eu encontro a minha alegria de todos os dias.”</figcaption>
+        </figure>
+
+        <figure class="foto">
+          <img src="nt.jpeg" alt="Terceira lembrança">
+          <figcaption>“É em você que eu encontro o abrigo que eu tanto preciso.”</figcaption>
+        </figure>
+
+         <figure class="foto">
+          <img src="nat.jpeg" alt="Primeira lembrança">
+          <figcaption>“Seu sorriso é o meu sol que ilumina todos os dias da minha vida.”</figcaption>
+        </figure>
+
+         <figure class="foto">
+          <img src="nat.jpeg" alt="Primeira lembrança">
+          <figcaption>“Seu sorriso é o meu sol que ilumina todos os dias da minha vida.”</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =================================================
+         19. LINHA DO TEMPO (edite os momentos aqui)
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>nossa história</span>
+        <h2>Momentos que guardo</h2>
+      </div>
+
+      <div class="timeline">
+        <div class="evento">
+          <h4>✨ Um momento especial</h4>
+          <p> o nosso pedido de namoro.</p>
+        </div>
+
+        <div class="evento">
+          <h4>😂 Uma risada inesquecível</h4>
+          <p> todas as nossas risadas são inesquecíveis mas a mais inesquecível foi quando eu estava contando sobre o menino ter vomitado coca cola enquanto eu me declarava pra você no nosso pedido de namoro.</p>
+        </div>
+
+        <div class="evento">
+          <h4>💜 Hoje</h4>
+          <p>Seu aniversário, e eu só queria te lembrar que eu te amo para todo o sempre.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================
+         20. MÚSICA (coloque musica.mp3 na mesma pasta)
+    ================================================== -->
+    <section class="secao">
+      <div class="titulo-secao">
+        <span>trilha sonora</span>
+        <h2>Uma música para você</h2>
+      </div>
+
+      <div class="bloco-musica">
+        <div class="disco"><span>♫</span></div>
+        <h3 style="font-family: 'Playfair Display', serif;">Essa música é para você</h3>
+
+        <audio id="musica" src="te-vivo.mp3" preload="none" loop></audio>
+
+        <button class="botao" id="botao-musica" onclick="alternarMusica()">
+          ▶ Começar música
+        </button>
+
+        <p class="status-musica" id="status-musica">
+          
+        </p>
+      </div>
+    </section>
+
+    <!-- SURPRESA FINAL -->
+    <section class="secao" style="text-align: center;">
+      <div class="titulo-secao">
+        <span>última surpresa</span>
+        <h2>Não clica aqui...</h2>
+      </div>
+      <button class="botao" style="font-size: 1.1rem; padding: 16px 34px;" onclick="surpresaFinal()">
+        🎉 Clicar mesmo assim
+      </button>
+    </section>
+
+    <footer>
+      Feito especialmente para celebrar você ♥
+      <br>
+      Que seu dia seja tão lindo quanto você merece.
+    </footer>
+
+  </main>
+
+  <!-- =====================================================
+       21. JAVASCRIPT
+  ====================================================== -->
+  <script>
+    /* ---------- Fundo: estrelas ---------- */
+    const ceu = document.getElementById("ceu-estrelado");
+
+    for (let i = 0; i < 65; i++) {
+      const estrela = document.createElement("span");
+      estrela.className = "estrela";
+      estrela.textContent = Math.random() > 0.5 ? "✦" : "·";
+      estrela.style.left = Math.random() * 100 + "%";
+      estrela.style.top = Math.random() * 100 + "%";
+      estrela.style.fontSize = (8 + Math.random() * 16) + "px";
+      estrela.style.animationDelay = Math.random() * 4 + "s";
+      ceu.appendChild(estrela);
+    }
+
+    /* ---------- Fundo: corações flutuando ---------- */
+    function criarFlutuante() {
+      const item = document.createElement("div");
+      const simbolos = ["💜", "✦", "♡", "✧"];
+
+      item.className = "flutuante";
+      item.textContent = simbolos[Math.floor(Math.random() * simbolos.length)];
+      item.style.left = Math.random() * 100 + "%";
+      item.style.fontSize = (12 + Math.random() * 17) + "px";
+      item.style.animationDuration = (8 + Math.random() * 7) + "s";
+
+      document.body.appendChild(item);
+      setTimeout(() => item.remove(), 16000);
+    }
+
+    setInterval(criarFlutuante, 850);
+
+    /* ---------- Envelope + confete ---------- */
+    const envelope = document.getElementById("envelope");
+
+    envelope.addEventListener("click", () => {
+      envelope.classList.toggle("aberto");
+
+      if (envelope.classList.contains("aberto")) {
+        confetti({
+          particleCount: 160,
+          spread: 90,
+          origin: { y: 0.6 },
+          colors: ["#9b72c9", "#d9c5f0", "#ffffff", "#7544a4"]
+        });
+
+        setTimeout(() => {
+          document.getElementById("presentes").scrollIntoView({ behavior: "smooth" });
+        }, 850);
+      }
+    });
+
+    /* ---------- Presentes ---------- */
+    function mostrarPainel(id) {
+      fecharPaineis();
+      const painel = document.getElementById(id);
+      painel.classList.add("visivel");
+      painel.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function fecharPaineis() {
+      document.querySelectorAll(".painel").forEach(painel => {
+        painel.classList.remove("visivel");
+      });
+    }
+
+    function chuvaDeFlores() {
+      confetti({
+        particleCount: 80,
+        spread: 100,
+        colors: ["#e9b8ff", "#ffb8d9", "#ffffff"]
+      });
+    }
+
+    /* ---------- Motivos: EDITE OS TEXTOS AQUI ---------- */
+    const motivos = [
+      "Seu sorriso ilumina tudo 💜",
+      "Seu jeito único",
+      "Sua risada contagiante",
+      "Você merece o mundo",
+      "Sua luz própria ✨",
+      "Que seu ano seja incrível"
+    ];
+
+    const caixaMotivos = document.getElementById("motivos");
+
+    motivos.forEach((texto, indice) => {
+      caixaMotivos.innerHTML += `
+        <div class="motivo" onclick="this.classList.toggle('virado')">
+          <div class="motivo-inner">
+            <div class="motivo-frente">💜<br><small style="font-size:.8rem">${indice + 1}</small></div>
+            <div class="motivo-verso">${texto}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    /* ---------- Bolo interativo ---------- */
+    let velasApagadas = false;
+
+    function apagarVelas() {
+      if (velasApagadas) return;
+      velasApagadas = true;
+
+      document.getElementById("velas").textContent = "💨💨💨";
+      document.getElementById("texto-pedido").textContent =
+        "Pedido feito! Que ele se realize todinho 💜✨";
+
+      confetti({ particleCount: 120, spread: 80, origin: { y: 0.7 } });
+    }
+
+    function acenderVelas() {
+      velasApagadas = false;
+      document.getElementById("velas").textContent = "🕯️🕯️🕯️";
+      document.getElementById("texto-pedido").textContent =
+        "Clique nas velinhas pra apagar e fazer seu pedido ✨";
+    }
+
+    /* ---------- Música ---------- */
+    const musica = document.getElementById("musica");
+    const botaoMusica = document.getElementById("botao-musica");
+    const statusMusica = document.getElementById("status-musica");
+
+    async function alternarMusica() {
+      if (musica.paused) {
+        try {
+          await musica.play();
+          botaoMusica.textContent = "❚❚ Pausar música";
+          statusMusica.textContent = "A música está tocando. 💜";
+        } catch (erro) {
+          statusMusica.textContent =
+            "Não foi possível iniciar. Confira se musica.mp3 está na pasta do site.";
+        }
+      } else {
+        musica.pause();
+        botaoMusica.textContent = "▶ Continuar música";
+        statusMusica.textContent = "Música pausada.";
+      }
+    }
+
+    /* ---------- Surpresa final ---------- */
+    function surpresaFinal() {
+      const fim = Date.now() + 2500;
+
+      (function animar() {
+        const cores = ["#9b72c9", "#ffffff", "#d9c5f0"];
+        confetti({ particleCount: 6, angle: 60, spread: 60, origin: { x: 0 }, colors: cores });
+        confetti({ particleCount: 6, angle: 120, spread: 60, origin: { x: 1 }, colors: cores });
+
+        if (Date.now() < fim) requestAnimationFrame(animar);
+      })();
+
+      alert("Feliz aniversáriooo! 💜🎂");
+    }
+  </script>
+</body>
+</html>
